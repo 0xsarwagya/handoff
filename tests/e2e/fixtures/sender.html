@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Handoff sender fixture</title>
+  </head>
+  <body>
+    <pre id="log"></pre>
+    <script type="module">
+      import { capabilities, createHandoff, isHandoffError } from "@0xsarwagya/handoff";
+      import { runVectorChecks } from "@vectors";
+
+      window.__capabilities = () => capabilities();
+
+      window.__create = async (state, receiveUrl) => {
+        const handoff = createHandoff({ receiveUrl });
+        return handoff.create(state);
+      };
+
+      window.__createError = async (state, receiveUrl, options) => {
+        const handoff = createHandoff({ receiveUrl });
+        try {
+          await handoff.create(state, options);
+          return null;
+        } catch (error) {
+          return isHandoffError(error) ? error.code : String(error);
+        }
+      };
+
+      window.__runVectors = () => runVectorChecks();
+
+      window.__ready = true;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,56 @@
+{
+  "name": "@0xsarwagya/handoff",
+  "version": "0.1.0",
+  "description": "Move application state between devices without an account or cloud sync.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xsarwagya/handoff.git"
+  },
+  "homepage": "https://oss.sarwagya.wtf/handoff",
+  "keywords": [
+    "state-transfer",
+    "handoff",
+    "qr-code",
+    "url-fragment",
+    "local-first",
+    "devices",
+    "typescript"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:transfer": "playwright test --project=chromium-transfer --project=firefox-transfer --project=webkit-transfer",
+    "test:e2e:unsupported": "playwright test --project=chromium-unsupported",
+    "test:e2e:install": "playwright install --with-deps",
+    "prepare": "tsup && tsc -p tsconfig.build.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "@types/node": "^22.15.3",
+    "tsup": "^8.3.5",
+    "typescript": "5.9.2",
+    "vite": "^5.4.11",
+    "vitest": "^3.0.0"
+  },
+  "packageManager": "pnpm@9.0.0"
+}

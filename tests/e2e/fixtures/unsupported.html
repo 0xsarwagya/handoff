@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Handoff unsupported runtime fixture</title>
+    <script>
+      // Break Compression Streams BEFORE the library loads.
+      delete window.CompressionStream;
+      delete window.DecompressionStream;
+    </script>
+  </head>
+  <body>
+    <pre id="log"></pre>
+    <script type="module">
+      import {
+        capabilities,
+        createHandoff,
+        decodeHandoff,
+        isHandoffError,
+      } from "@0xsarwagya/handoff";
+      import { COMPRESSED_ARTIFACT } from "@vectors";
+
+      const result = {
+        compression: capabilities().compression,
+        supported: capabilities().supported,
+        roundTripped: null,
+        compressedDecodeCode: null,
+      };
+
+      // Encoding must degrade gracefully to uncompressed artifacts.
+      const handoff = createHandoff({ receiveUrl: "/receiver.html" });
+      const state = { type: "note", text: "no compression needed ".repeat(8) };
+      const offer = await handoff.create(state);
+      const received = await handoff.receive(offer.url);
+      result.roundTripped = JSON.stringify(received) === JSON.stringify(state);
+
+      // A compressed artifact must fail typed, not mysteriously.
+      try {
+        await decodeHandoff(COMPRESSED_ARTIFACT);
+      } catch (error) {
+        result.compressedDecodeCode = isHandoffError(error) ? error.code : String(error);
+      }
+
+      window.__result = result;
+      window.__done = true;
+    </script>
+  </body>
+</html>

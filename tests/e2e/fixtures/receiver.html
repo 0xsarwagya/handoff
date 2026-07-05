@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Handoff receiver fixture</title>
+  </head>
+  <body>
+    <pre id="log"></pre>
+    <script type="module">
+      import { createHandoff, isHandoffError } from "@0xsarwagya/handoff";
+
+      const handoff = createHandoff({ receiveUrl: "/receiver.html" });
+
+      const result = { state: null, code: null, peeked: handoff.peek() };
+      if (result.peeked) {
+        try {
+          result.state = await handoff.receive();
+          result.hashAfterReceive = location.hash;
+        } catch (error) {
+          result.code = isHandoffError(error) ? error.code : String(error);
+        }
+      }
+      window.__result = result;
+      window.__done = true;
+    </script>
+  </body>
+</html>
