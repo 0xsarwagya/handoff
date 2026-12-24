@@ -54,11 +54,11 @@ Source: [github.com/0xsarwagya/local](https://github.com/0xsarwagya/local)
 Experimental. The v1 wire protocol is versioned and pinned by test
 vectors; inline transfer is proven across Chromium, Firefox, and WebKit in
 CI. Physical-device QR testing is tracked in the
-[compatibility docs](https://oss.sarwagya.wtf/handoff/docs/compatibility).
+[compatibility docs](https://sarwagya.wtf/open-source/handoff/docs/compatibility).
 
 ## Documentation
 
-https://oss.sarwagya.wtf/handoff/docs
+https://sarwagya.wtf/open-source/handoff/docs
 
 ## License
 
