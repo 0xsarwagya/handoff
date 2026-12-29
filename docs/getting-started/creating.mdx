@@ -48,6 +48,9 @@ generating an artifact nothing can scan:
 await handoff.create(bigState, { limit: 16384 }); // explicit opt-up
 ```
 
+A `limit` above 1 MiB has no extra effect: that is the most state a
+receiver will decode, so `create` refuses anything bigger.
+
 `offer.qrFriendly` flips false past ~1,000 artifact characters — links
 still work fine there, but cameras stop cooperating. See
 [size limits](/handoff/docs/concepts/size-limits) for the physical

@@ -24,7 +24,7 @@ Handoff encodes that reality instead of the specification:
 | `qrFriendly` threshold | 1,000 artifact chars | past this, offer.qrFriendly is false — link it, don't scan it |
 | default `limit` | 8,192 state bytes | create() rejects bigger state with `PAYLOAD_TOO_LARGE` |
 | hard artifact cap | 32,768 chars | decoder refuses longer input before any allocation |
-| decode output cap | 1 MiB | decompression budget — bombs die mid-stream |
+| decode output cap | 1 MiB | decompression budget — bombs die mid-stream; create() never encodes state above it, whatever `limit` says |
 
 ## What compression buys
 
@@ -39,7 +39,8 @@ size.
 `PAYLOAD_TOO_LARGE` is the product telling you this transfer needs a
 different transport, not a bigger QR code. Today that means: move less
 state (send the document ID and fetch it, keep the draft text but drop the
-undo history), or raise `limit` and share as a link instead of a QR. A
+undo history), or raise `limit` (up to 1 MiB of state) and share as a link
+instead of a QR. A
 connected transport for genuinely large state is a
 [possible future](/handoff/docs/reference/protocol), only if real
 applications earn it.

@@ -22,7 +22,8 @@ export interface EncodeHandoffOptions {
   /**
    * Cap on the serialized state size in bytes. Defaults to 8192 — past
    * that, inline transfer stops being the right transport and the error
-   * says so instead of generating an unusable artifact.
+   * says so instead of generating an unusable artifact. Values above the
+   * decoder's 1 MiB output cap behave as 1 MiB.
    */
   limit?: number;
 }
@@ -55,11 +56,12 @@ export async function encodeHandoff(
     });
   }
 
+  const effectiveLimit = Math.min(limit, DECODE_OUTPUT_CAP_BYTES);
   const serialized = serializeState(state, operation);
-  if (serialized.length > limit) {
+  if (serialized.length > effectiveLimit) {
     throw new HandoffError({
       code: "PAYLOAD_TOO_LARGE",
-      message: `state serializes to ${serialized.length} bytes, over the ${limit}-byte limit — inline transfer is for small state`,
+      message: `state serializes to ${serialized.length} bytes, over the ${effectiveLimit}-byte limit — inline transfer is for small state`,
       operation,
     });
   }
