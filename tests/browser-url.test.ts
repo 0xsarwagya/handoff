@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { isHandoffError } from "../src/errors.js";
 import { createHandoff, extractArtifact } from "../src/browser/handoff.js";
+import { QR_RECOMMENDED_CHARS } from "../src/protocol/constants.js";
 
 const RECEIVE_URL = "https://app.example/receive";
 
@@ -23,6 +24,24 @@ describe("createHandoff", () => {
     const offer = await handoff.create({ a: 1 });
     expect(offer.url).toContain("#tab=notes&handoff=ho1_");
     await expect(handoff.receive(offer.url)).resolves.toEqual({ a: 1 });
+  });
+
+  describe("qrFriendly", () => {
+    async function createOfferWithUrlLength(urlLength: number) {
+      const { url } = await createHandoff({ receiveUrl: RECEIVE_URL }).create({ a: 1 });
+      const receiveUrl = RECEIVE_URL + "p".repeat(urlLength - url.length);
+      return createHandoff({ receiveUrl }).create({ a: 1 });
+    }
+
+    it("is true when the full URL is exactly at the threshold", async () => {
+      const offer = await createOfferWithUrlLength(QR_RECOMMENDED_CHARS);
+      expect(offer).toMatchObject({ qrFriendly: true });
+    });
+
+    it("is false when the receive URL pushes the full URL one past it", async () => {
+      const offer = await createOfferWithUrlLength(QR_RECOMMENDED_CHARS + 1);
+      expect(offer).toMatchObject({ qrFriendly: false });
+    });
   });
 
   it("rejects inputs that carry no handoff", async () => {

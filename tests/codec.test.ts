@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { isHandoffError } from "../src/errors.js";
 import {
   ARTIFACT_PATTERN,
-  QR_RECOMMENDED_ARTIFACT_CHARS,
+  DECODE_OUTPUT_CAP_BYTES,
+  QR_RECOMMENDED_CHARS,
 } from "../src/protocol/constants.js";
 import { decodeHandoff, encodeHandoff } from "../src/protocol/codec.js";
 
@@ -53,7 +54,7 @@ describe("encodeHandoff", () => {
       noise += seed.toString(36);
     }
     const encoded = await encodeHandoff({ noise });
-    expect(encoded.artifact.length).toBeGreaterThan(QR_RECOMMENDED_ARTIFACT_CHARS);
+    expect(encoded.artifact.length).toBeGreaterThan(QR_RECOMMENDED_CHARS);
     expect(encoded.qrFriendly).toBe(false);
     await expect(decodeHandoff(encoded.artifact)).resolves.toEqual({ noise });
   });
@@ -64,6 +65,21 @@ describe("encodeHandoff", () => {
       encodeHandoff({ text: "x".repeat(200) }, { limit: 100 }),
       "PAYLOAD_TOO_LARGE",
     );
+  });
+
+  describe("at the decoder's output cap", () => {
+    const JSON_QUOTES_BYTES = 2;
+    const largestText = "a".repeat(DECODE_OUTPUT_CAP_BYTES - JSON_QUOTES_BYTES);
+    const limit = DECODE_OUTPUT_CAP_BYTES * 4;
+
+    it("round-trips state of exactly the cap", async () => {
+      const { artifact } = await encodeHandoff(largestText, { limit });
+      expect((await decodeHandoff(artifact)) === largestText).toBe(true);
+    });
+
+    it("rejects state one byte over the cap, whatever the limit", async () => {
+      await expectCode(encodeHandoff(`${largestText}a`, { limit }), "PAYLOAD_TOO_LARGE");
+    });
   });
 
   it("rejects a nonsense limit", async () => {

@@ -4,7 +4,11 @@ import {
   encodeHandoff,
   type EncodeHandoffOptions,
 } from "../protocol/codec.js";
-import { ARTIFACT_PATTERN, FRAGMENT_PARAM } from "../protocol/constants.js";
+import {
+  ARTIFACT_PATTERN,
+  FRAGMENT_PARAM,
+  QR_RECOMMENDED_CHARS,
+} from "../protocol/constants.js";
 import type { HandoffState } from "../protocol/state.js";
 
 export interface CreateHandoffOptions {
@@ -16,13 +20,13 @@ export interface CreateHandoffOptions {
 }
 
 export interface HandoffOffer {
-  /** The complete shareable URL: receiveUrl + #handoff=<artifact>. */
+  /** The complete shareable URL: receiveUrl + #handoff=<artifact>. Render this as the QR code. */
   url: string;
-  /** The bare artifact — render it as a QR code, or embed it yourself. */
+  /** The bare artifact, for apps with their own scanner — a phone camera can't open it. */
   artifact: string;
   /** Serialized state size in bytes. */
   size: number;
-  /** Whether the artifact is small enough to scan reliably as a QR code. */
+  /** Whether `url` is short enough to scan reliably as a QR code. */
   qrFriendly: boolean;
   transport: "inline";
 }
@@ -103,11 +107,12 @@ export function createHandoff(options: CreateHandoffOptions): Handoff {
           ? receiveUrl
           : new URL(receiveUrl, location.href).toString();
       const separator = base.includes("#") ? "&" : "#";
+      const url = `${base}${separator}${FRAGMENT_PARAM}=${encoded.artifact}`;
       return {
-        url: `${base}${separator}${FRAGMENT_PARAM}=${encoded.artifact}`,
+        url,
         artifact: encoded.artifact,
         size: encoded.size,
-        qrFriendly: encoded.qrFriendly,
+        qrFriendly: url.length <= QR_RECOMMENDED_CHARS,
         transport: "inline",
       };
     },
