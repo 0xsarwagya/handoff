@@ -25,9 +25,9 @@ const handoff = createHandoff({ receiveUrl: "https://app.example/receive" });
 
 const offer = await handoff.create({ type: "draft", text: "finish on my phone" });
 
-offer.url;        // https://app.example/receive#handoff=ho1_…
-offer.artifact;   // render this as a QR code
-offer.qrFriendly; // true while it will actually scan
+offer.url;        // https://app.example/receive#handoff=ho1_… — render this as a QR code
+offer.artifact;   // the bare ho1_… string, for apps with their own scanner
+offer.qrFriendly; // true while offer.url will actually scan
 ```
 
 On the device that wants it:

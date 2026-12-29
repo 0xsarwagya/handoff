@@ -22,13 +22,13 @@ export const RESERVED_FLAGS_MASK = 0b1111_1110;
  * QR capacity tops out at 2,953 bytes on paper, but scanning reliability
  * collapses well before that — common decoders manage single-digit success
  * rates at version 20+. Screen-to-phone is more forgiving than print, and
- * still an artifact around 1,000 characters is where "scans first try"
+ * still a code around 1,000 characters is where "scans first try"
  * stops being dependable. Links tolerate far more than cameras do, so the
  * inline hard cap is set by URL pragmatics instead.
  */
 
-/** Above this artifact length, offer.qrFriendly reports false. */
-export const QR_RECOMMENDED_ARTIFACT_CHARS = 1000;
+/** QR content longer than this reports qrFriendly: false. */
+export const QR_RECOMMENDED_CHARS = 1000;
 
 /** Default cap on serialized state bytes before encoding. */
 export const DEFAULT_LIMIT_BYTES = 8192;

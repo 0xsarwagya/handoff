@@ -6,7 +6,7 @@ import {
   DEFAULT_LIMIT_BYTES,
   FLAG_COMPRESSED,
   HARD_ARTIFACT_CHARS,
-  QR_RECOMMENDED_ARTIFACT_CHARS,
+  QR_RECOMMENDED_CHARS,
 } from "./constants.js";
 import {
   compressionAvailable,
@@ -90,7 +90,7 @@ export async function encodeHandoff(
   return {
     artifact,
     size: serialized.length,
-    qrFriendly: artifact.length <= QR_RECOMMENDED_ARTIFACT_CHARS,
+    qrFriendly: artifact.length <= QR_RECOMMENDED_CHARS,
     compressed,
   };
 }

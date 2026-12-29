@@ -4,7 +4,7 @@ import { isHandoffError } from "../src/errors.js";
 import {
   ARTIFACT_PATTERN,
   DECODE_OUTPUT_CAP_BYTES,
-  QR_RECOMMENDED_ARTIFACT_CHARS,
+  QR_RECOMMENDED_CHARS,
 } from "../src/protocol/constants.js";
 import { decodeHandoff, encodeHandoff } from "../src/protocol/codec.js";
 
@@ -54,7 +54,7 @@ describe("encodeHandoff", () => {
       noise += seed.toString(36);
     }
     const encoded = await encodeHandoff({ noise });
-    expect(encoded.artifact.length).toBeGreaterThan(QR_RECOMMENDED_ARTIFACT_CHARS);
+    expect(encoded.artifact.length).toBeGreaterThan(QR_RECOMMENDED_CHARS);
     expect(encoded.qrFriendly).toBe(false);
     await expect(decodeHandoff(encoded.artifact)).resolves.toEqual({ noise });
   });
